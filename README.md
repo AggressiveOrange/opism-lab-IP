@@ -280,17 +280,84 @@ nc2:
 Вивід кроку 5.1 (дозволено скоротити повтори однакових рядків `ping`, позначивши пропуск `…`):
 
 ```text
-
+=== 203.0.113.86
+--- 203.0.113.86 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2063ms
+code=200 total=0.000829
+ 1  192.168.8.1  0.059 ms
+ 2  100.81.231.201  0.040 ms
+ 3  203.0.113.86  0.048 ms
+=== 192.0.2.9
+From 100.81.231.201 icmp_seq=1 Time to live exceeded
+From 100.81.231.201 icmp_seq=2 Time to live exceeded
+From 100.81.231.201 icmp_seq=3 Time to live exceeded
+--- 192.0.2.9 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2087ms
+curl: (7) Failed to connect to 192.0.2.9 port 80 after 0 ms: Couldn't connect to server
+code=000 total=0.000389
+ 1  192.168.8.1  0.041 ms
+ 2  100.81.231.201  0.038 ms
+ 3  203.0.113.79  0.042 ms
+ 4  100.81.231.201  0.034 ms
+ 5  203.0.113.79  0.040 ms
+ 6  100.81.231.201  0.042 ms
+=== 203.0.113.102
+64 bytes from 203.0.113.102: icmp_seq=1 ttl=62 time=0.088 ms
+64 bytes from 203.0.113.102: icmp_seq=2 ttl=62 time=0.075 ms
+64 bytes from 203.0.113.102: icmp_seq=3 ttl=62 time=0.077 ms
+--- 203.0.113.102 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2033ms
+code=200 total=0.000733
+ 1  192.168.8.1  0.034 ms
+ 2  100.81.231.201  0.046 ms
+ 3  203.0.113.102  0.028 ms
+=== 203.0.113.62
+From 100.81.231.201 icmp_seq=1 Packet filtered
+From 100.81.231.201 icmp_seq=2 Packet filtered
+From 100.81.231.201 icmp_seq=3 Packet filtered
+--- 203.0.113.62 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2032ms
+curl: (7) Failed to connect to 203.0.113.62 port 80 after 0 ms: Couldn't connect to server
+code=000 total=0.000130
+ 1  192.168.8.1  0.051 ms
+ 2  100.81.231.201  0.040 ms
+ 3  100.81.231.201  0.027 ms !X
+=== 203.0.113.201
+--- 203.0.113.201 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2034ms
+curl: (28) Failed to connect to 203.0.113.201 port 80 after 5002 ms: Timeout was reached
+code=000 total=5.002202
+ 1  192.168.8.1  0.070 ms
+ 2  100.81.231.201  0.045 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
+=== 203.0.113.115
+From 100.81.231.201 icmp_seq=1 Destination Host Unreachable
+From 100.81.231.201 icmp_seq=2 Destination Host Unreachable
+From 100.81.231.201 icmp_seq=3 Destination Host Unreachable
+--- 203.0.113.115 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2078ms
+pipe 3
+curl: (7) Failed to connect to 203.0.113.115 port 80 after 3065 ms: Couldn't connect to server
+code=000 total=3.065640
+ 1  192.168.8.1  0.048 ms
+ 2  100.81.231.201  0.036 ms
+ 3  *
+ 4  *
+ 5  *
+ 6  *
 ```
 
 | Адреса | Результат `ping` | Помилка `curl` і `total` | Останній крок `traceroute` | Хто надіслав ICMP | Спосіб поведінки |
 |---|---|---|---|---|---|
-| T1 | | | | | |
-| T2 | | | | | |
-| T3 | | | | | |
-| T4 | | | | | |
-| T5 | | | | | |
-| T6 | | | | | |
+| T1 | 3 packets transmitted, 0 received, 100% packet loss | code=200 total=0.000829 | 3  203.0.113.86  0.048 ms | — | вузол працює, але не відповідає на ping |
+| T2 | 3 packets transmitted, 0 received, 100% packet loss | curl: (7) Failed to connect to 192.0.2.9 port 80 after 0 ms: Couldn't connect to server, code=000 total=0.000389 | 6  100.81.231.201  0.042 ms | 100.81.231.201 (isp) | пакети потрапляють у петлю маршрутизації |
+| T3 | 3 packets transmitted, 3 received, 0% packet loss | code=200 total=0.000733 | 3  203.0.113.102  0.028 ms | — | вузол працює |
+| T4 | 3 packets transmitted, 0 received, 100% packet loss | curl: (7) Failed to connect to 203.0.113.62 port 80 after 0 ms: Couldn't connect to server, code=000 total=0.000130 | 3  100.81.231.201  0.027 ms !X | 100.81.231.201 (isp) | пакети до вузла відхиляються з повідомленням ICMP |
+| T5 | 3 packets transmitted, 0 received, 100% packet loss | curl: (28) Failed to connect to 203.0.113.201 port 80 after 5002 ms: Timeout was reached, code=000 total=5.002202 | 6  * | — | пакети до вузла відкидаються без повідомлення |
+| T6 | 3 packets transmitted, 0 received, 100% packet loss | curl: (7) Failed to connect to 203.0.113.115 port 80 after 3065 ms: Couldn't connect to server, code=000 total=3.065640 | 6  * | 100.81.231.201 (isp) | вузла з такою адресою немає в мережі одержувача |
 
 Маршрут, що спричиняє петлю (рядок з `lg … route`):
 
