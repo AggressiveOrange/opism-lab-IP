@@ -138,22 +138,66 @@ From 100.81.231.201 icmp_seq=1 Time to live exceeded
 Вивід кроків 3.1 і 3.2:
 
 ```text
+PING 172.22.132.83 (172.22.132.83) 56(84) bytes of data.
+From 100.81.231.201 icmp_seq=1 Destination Net Unreachable
+From 100.81.231.201 icmp_seq=2 Destination Net Unreachable
 
+--- 172.22.132.83 ping statistics ---
+2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1039ms
+
+traceroute to 172.22.132.83 (172.22.132.83), 4 hops max, 60 byte packets
+ 1  192.168.8.1  0.043 ms  0.015 ms  0.016 ms
+ 2  * * *
+ 3  * * *
+ 4  * * *
+
+default via 192.168.8.1 dev eth0 
+172.22.0.0/16 via 192.168.8.93 dev eth0 
+192.168.8.0/25 dev eth0 proto kernel scope link src 192.168.8.54 
+172.22.132.83 via 192.168.8.93 dev eth0 src 192.168.8.54 uid 0 
+    cache 
+PING 172.22.132.83 (172.22.132.83) 56(84) bytes of data.
+64 bytes from 172.22.132.83: icmp_seq=1 ttl=63 time=0.123 ms
+64 bytes from 172.22.132.83: icmp_seq=2 ttl=63 time=0.070 ms
+
+--- 172.22.132.83 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1060ms
+rtt min/avg/max/mdev = 0.070/0.096/0.123/0.026 ms
+traceroute to 172.22.132.83 (172.22.132.83), 30 hops max, 60 byte packets
+ 1  192.168.8.93  0.052 ms  0.016 ms  0.015 ms
+ 2  172.22.132.83  0.037 ms  0.026 ms  0.042 ms
+intra 172.22.132.83
 ```
 
 Вивід кроку 3.3:
 
 ```text
+default via 192.168.8.1 dev eth0 
+172.22.0.0/16 via 192.168.8.93 dev eth0 
+192.168.8.0/25 dev eth0 proto kernel scope link src 192.168.8.54 
+203.0.113.0/24 dev ov0 proto kernel scope link src 203.0.113.200 
+203.0.113.79 dev ov0 src 203.0.113.200 uid 0 
+    cache 
+PING 203.0.113.79 (203.0.113.79) 56(84) bytes of data.
+From 203.0.113.200 icmp_seq=1 Destination Host Unreachable
+From 203.0.113.200 icmp_seq=2 Destination Host Unreachable
+From 203.0.113.200 icmp_seq=3 Destination Host Unreachable
 
+--- 203.0.113.79 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2081ms
+pipe 3
+64 bytes from 172.22.132.83: icmp_seq=1 ttl=63 time=0.072 ms
+curl: (7) Failed to connect to 203.0.113.79 port 80 after 3062 ms: Couldn't connect to server
+64 bytes from 203.0.113.79: icmp_seq=1 ttl=62 time=0.084 ms
 ```
 
 | Показник | До маршруту (3.1) | Після маршруту (3.2) | З інтерфейсом `ov0` (3.3) |
 |---|---|---|---|
-| Маршрут до `intra` за `ip route get` | | | — |
-| Результат `ping` до `intra` | | | |
-| Хто надіслав повідомлення ICMP (якщо було) | | | |
-| Маршрут до `srv` за `ip route get` | — | — | |
-| Результат `ping` до `srv` | — | — | |
+| Маршрут до `intra` за `ip route get` | 172.22.132.83 via 192.168.8.1 dev eth0 src 192.168.8.54 uid 0 | 172.22.132.83 via 192.168.8.93 dev eth0 src 192.168.8.54 uid 0 | — |
+| Результат `ping` до `intra` | 2 packets transmitted, 0 received, 100% packet loss | 2 packets transmitted, 2 received, 0% packet loss | 64 bytes from 172.22.132.83: icmp_seq=1 ttl=63 |
+| Хто надіслав повідомлення ICMP (якщо було) | From 100.81.231.201 icmp_seq=1 Destination Net Unreachable | — | From 203.0.113.200 icmp_seq=1 Destination Host Unreachable |
+| Маршрут до `srv` за `ip route get` | — | — | 203.0.113.79 dev ov0 src 203.0.113.200 uid 0 |
+| Результат `ping` до `srv` | — | — | 3 packets transmitted, 0 received, 100% packet loss |
 
 Команда додавання маршруту (як виконано):
 
