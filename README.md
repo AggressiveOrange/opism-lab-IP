@@ -112,14 +112,20 @@ cust0@if19       UP             100.81.231.201/29
 Вивід кроків 2.1 і 2.2:
 
 ```text
+ping: invalid argument: '203.0.113.79'
+ping: invalid argument: '203.0.113.79'
+ping: invalid argument: '203.0.113.79'
 
+From 192.168.8.1 icmp_seq=1 Time to live exceeded
+From 100.81.231.201 icmp_seq=1 Time to live exceeded
+64 bytes from 203.0.113.79: icmp_seq=1 ttl=62 time=0.086 ms
 ```
 
 | Крок | Адреса з трасування | Маршрутизатор або вузол | Інтерфейс (`lan0`, `wan0`, …) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | 192.168.8.1 | home | lan0 |
+| 2 | 100.81.231.201 | isp | cust0 |
+| 3 | 203.0.113.79 | srv | srv |
 
 1. Чому на кроці 2 трасування показано адресу `isp` у каналі з `home`, а не його адресу в мережі сервера?
 
