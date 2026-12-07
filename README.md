@@ -374,28 +374,72 @@ code=000 total=3.065640
 Вивід кроків 6.1 і 6.2:
 
 ```text
+203.0.113.79 via 192.168.8.1 dev eth0 src 192.168.8.54 uid 0 
+    cache expires 543sec mtu 1460 
+1440 bytes from 203.0.113.79: icmp_seq=1 ttl=62 time=0.117 ms
+ping: local error: message too long, mtu=1460
+PING 203.0.113.79 (203.0.113.79) 1433(1461) bytes of data.
 
+--- 203.0.113.79 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  192.168.8.1                                           0.062ms 
+ 1:  192.168.8.1                                           0.011ms 
+ 2:  192.168.8.1                                           0.011ms pmtu 1460
+ 2:  100.81.231.201                                        0.029ms 
+ 3:  203.0.113.79                                          0.033ms reached
+     Resume: pmtu 1460 hops 3 back 3
+
+for s in 1400 1350 1300 1280 1272 1273; do
+  printf '%s: ' "$s"; ping -c 1 -W 1 -M do -s "$s" 172.22.132.83 | grep -c 'bytes from'
+done | tee -a /lab/work/t6_2_probes.txt
+PING 172.22.132.83 (172.22.132.83) 1472(1500) bytes of data.
+
+--- 172.22.132.83 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1046ms
+
+1400: 0
+1350: 0
+1300: 0
+1280: 1
+1272: 1
+1273: 1
 ```
 
 Спроби пошуку межі для `intra`:
 
 | № | Обсяг даних `-s` | Відповідь отримано (1 / 0) |
 |---|---|---|
-| 1 | 1400 | |
-| | | |
+| 1 | 1400 | 0 |
+| 2 | 1350 | 0 |
+| 3 | 1300 | 0 |
+| 4 | 1280 | 1 |
+| 5 | 1272 | 1 |
+| 6 | 1273 | 1 |
 
 | Показник | `srv` | `intra` |
 |---|---|---|
-| Найбільший обсяг даних, що проходить | | |
-| MTU шляху | | |
-| Вузол, на якому шлях звужується | | |
-| Чи надійшло повідомлення Fragmentation Needed | | |
-| Значення `mtu` у `ip route get` після перевірки | | |
+| Найбільший обсяг даних, що проходить | 1432 | 1280 |
+| MTU шляху | 1460 | 1308 (1280 байт IP + 28 ICMP заголовків) |
+| Вузол, на якому шлях звужується | 192.168.8.1 (home) | 192.168.8.93 |
+| Чи надійшло повідомлення Fragmentation Needed | так (From 192.168.8.1 icmp_seq=1 Frag needed and DF set (mtu = 1460)) | ні (пакети відкидаються без повідомлення, через фільтрацію ICMP) |
+| Значення `mtu` у `ip route get` після перевірки | 1460 | не вказано (стандартний 1500) |
 
 Вивід кроків 6.3 і 6.4:
 
 ```text
+srv: received 1000000 bytes
+code=200 sent=1000000 time=0.002038
+curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received
+code=000 sent=65536 time=10.002481
 
+bash: syntax error near unexpected token `newline'
+default via 192.168.8.1 dev eth0 
+172.22.0.0/16 via 192.168.8.93 dev eth0 
+192.168.8.0/25 dev eth0 proto kernel scope link src 192.168.8.54 
+curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received
+code=000 sent=65536 time=10.002048
 ```
 
 1. Яке значення MTU має інтерфейс `home`, через який проходить пакет до `srv`? Підтвердіть виводом `lg`.
